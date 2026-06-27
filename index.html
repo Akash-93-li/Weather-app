@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:15px;
+width:350px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+h1{
+margin-bottom:20px;
+color:black;
+}
+
+.search{
+display:flex;
+margin-bottom:15px;
+}
+
+.search input{
+flex:1;
+padding:10px;
+border:1px solid #ccc;
+border-radius:8px;
+outline:none;
+}
+
+.search button{
+padding:10px 15px;
+margin-left:8px;
+border:none;
+background:skyblue;
+color:white;
+border-radius:8px;
+cursor:pointer;
+}
+
+.search button:hover{
+background:#0056b3;
+}
+
+.location-btn{
+width:100%;
+padding:10px;
+margin-bottom:20px;
+background:#28a745;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.location-btn:hover{
+background:#1d7f34;
+}
+
+.weather img{
+width:100px;
+}
+
+.weather h2{
+margin:10px 0;
+}
+
+.details{
+display:flex;
+justify-content:space-between;
+margin-top:20px;
+}
+
+.card{
+background:whitesmoke;
+padding:10px;
+border-radius:10px;
+width:45%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Weather App</h1>
+
+<div class="search">
+<input type="text" id="city" placeholder="Enter City">
+<button onclick="getWeatherByCity()">Search</button>
+</div>
+
+<button class="location-btn" onclick="getLocationWeather()">
+Use My Location
+</button>
+
+<div class="weather">
+
+<img id="icon">
+
+<h2 id="temp"></h2>
+
+<h3 id="cityName"></h3>
+
+<p id="condition"></p>
+
+<div class="details">
+
+<div class="card">
+<h4>Humidity</h4>
+<p id="humidity"></p>
+</div>
+
+<div class="card">
+<h4>Wind</h4>
+<p id="wind"></p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const apiKey="YOUR_API_KEY";
+
+function displayWeather(data){
+
+document.getElementById("cityName").innerHTML=data.name;
+
+document.getElementById("temp").innerHTML=Math.round(data.main.temp)+" °C";
+
+document.getElementById("condition").innerHTML=data.weather[0].description;
+
+document.getElementById("humidity").innerHTML=data.main.humidity+"%";
+
+document.getElementById("wind").innerHTML=data.wind.speed+" km/h";
+
+document.getElementById("icon").src=
+"https://openweathermap.org/img/wn/"+data.weather[0].icon+"@2x.png";
+
+}
+
+function getWeatherByCity(){
+
+const city=document.getElementById("city").value;
+
+fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+.then(res=>res.json())
+.then(data=>displayWeather(data))
+.catch(()=>alert("City not found"));
+
+}
+
+function getLocationWeather(){
+
+navigator.geolocation.getCurrentPosition(position=>{
+
+const lat=position.coords.latitude;
+const lon=position.coords.longitude;
+
+fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
+.then(res=>res.json())
+.then(data=>displayWeather(data));
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
